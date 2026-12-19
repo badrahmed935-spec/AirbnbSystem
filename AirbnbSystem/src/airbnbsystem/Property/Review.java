@@ -51,7 +51,8 @@ public class Review {
     
     public boolean canReview(Lease lease, String tenantId, String propertyId){
         return lease.getStatus() == LeaseStatus.ENDED || lease.getStatus() == LeaseStatus.TERMINATED
-                || lease.getTenantId().equals(tenantId) || lease.getPropertyID().equals(propertyId);
+                || String.valueOf(lease.getTenantId()).equals(tenantId)
+                || lease.getPropertyID().equals(propertyId);
     }
 
     public LocalDateTime getCreatedAt() {

@@ -1,4 +1,4 @@
-package airbnbssystem.Property;
+package airbnbsystem.Property;
 
 import java.io.FileWriter;
 import java.io.IOException;
@@ -19,6 +19,20 @@ public class Lease {
 
     public Lease(int propertyId, int tenantId, LocalDate startDate, LocalDate endDate, double pricePerNight) {
         this("LEASE-" + UUID.randomUUID(), propertyId, tenantId, startDate, endDate, pricePerNight, LeaseStatus.ACTIVE);
+    }
+
+    public Lease(int id, int propertyId, int tenantId, LocalDate startDate, LocalDate endDate, double pricePerNight) {
+        this(String.valueOf(id), propertyId, tenantId, startDate, endDate, pricePerNight, LeaseStatus.ACTIVE);
+    }
+
+    public Lease(String tenantId, String propertyId) {
+        this("LEASE-LOADED",
+             Integer.parseInt(propertyId),
+             Integer.parseInt(tenantId),
+             LocalDate.now(),
+             LocalDate.now().plusDays(1),
+             1.0,
+             LeaseStatus.ACTIVE);
     }
 
     public Lease(String id, int propertyId, int tenantId, LocalDate startDate, LocalDate endDate,
@@ -58,6 +72,10 @@ public class Lease {
 
     public int getTenantId() {
         return tenantId;
+    }
+
+    public String getPropertyID() {
+        return String.valueOf(propertyId);
     }
 
     public LocalDate getStartDate() {

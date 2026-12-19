@@ -1,45 +1,106 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-package airbnbsystem.Property;
+package airbnbssystem.Property;
 
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
-/**
- *
- * @author Ali Gaber
- */
 public class Lease {
-    private String id;
+
+    private final String id;
+    private final int propertyId;
+    private final int tenantId;
+    private final LocalDate startDate;
+    private final LocalDate endDate;
+    private final double pricePerNight;
     private LeaseStatus status;
-    private String tenantId;
-    private String propertyID;
-    
-    public Lease(String tenantId, String propertyID){
-        this.id = "Lease" + UUID.randomUUID();
-        this.status = LeaseStatus.ACTIVE;
-        this.propertyID = propertyID;
-        this.tenantId = tenantId;
+
+    public Lease(int propertyId, int tenantId, LocalDate startDate, LocalDate endDate, double pricePerNight) {
+        this("LEASE-" + UUID.randomUUID(), propertyId, tenantId, startDate, endDate, pricePerNight, LeaseStatus.ACTIVE);
     }
-    public String getId(){
+
+    public Lease(String id, int propertyId, int tenantId, LocalDate startDate, LocalDate endDate,
+                 double pricePerNight, LeaseStatus status) {
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("Lease ID cannot be null or blank.");
+        }
+        if (propertyId <= 0 || tenantId <= 0) {
+            throw new IllegalArgumentException("Property ID and Tenant ID must be positive.");
+        }
+        if (startDate == null || endDate == null) {
+            throw new IllegalArgumentException("Dates cannot be null.");
+        }
+        if (!endDate.isAfter(startDate)) {
+            throw new IllegalArgumentException("End date must be after start date.");
+        }
+        if (pricePerNight <= 0) {
+            throw new IllegalArgumentException("Price per night must be positive.");
+        }
+
+        this.id = id;
+        this.propertyId = propertyId;
+        this.tenantId = tenantId;
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.pricePerNight = pricePerNight;
+        this.status = (status != null) ? status : LeaseStatus.ACTIVE;
+    }
+
+    public String getId() {
         return id;
     }
-    public boolean isActive(){
-        return status == LeaseStatus.ACTIVE;
+
+    public int getPropertyId() {
+        return propertyId;
+    }
+
+    public int getTenantId() {
+        return tenantId;
+    }
+
+    public LocalDate getStartDate() {
+        return startDate;
+    }
+
+    public LocalDate getEndDate() {
+        return endDate;
+    }
+
+    public double getPricePerNight() {
+        return pricePerNight;
     }
 
     public LeaseStatus getStatus() {
         return status;
     }
 
-    public String getTenantId() {
-        return tenantId;
+    public boolean isActive() {
+        return status == LeaseStatus.ACTIVE;
     }
 
-    public String getPropertyID() {
-        return propertyID;
+    public long getNights() {
+        return ChronoUnit.DAYS.between(startDate, endDate);
     }
-    
-    
+
+    public double getTotalPrice() {
+        return pricePerNight * getNights();
+    }
+
+    public void terminate() {
+        if (!isActive()) {
+            throw new IllegalStateException("The lease has already been terminated.");
+        }
+        this.status = LeaseStatus.TERMINATED;
+    }
+
+    public void saveToCSV() {
+        try (PrintWriter out = new PrintWriter(new FileWriter("Leases.csv", true))) {
+            out.println(id + "," + propertyId + "," + tenantId + ","
+                    + startDate + "," + endDate + "," + pricePerNight + "," + status);
+        } catch (IOException e) {
+            System.out.println("Error saving Lease to CSV: " + e.getMessage());
+        }
+    }
 }

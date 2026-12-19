@@ -80,10 +80,10 @@ public User(int ID, String name, String email, String password, String phone){
     }
     
     public boolean login(String inputEmail, String inputPassword) {
-    if (inputEmail == null || inputPassword == null) {
-        System.out.println("Email and password cannot be empty");
-        return false;
-    }
+        if (inputEmail == null || inputPassword == null) {
+            System.out.println("Email and password cannot be empty");
+            return false;
+        }
 
     boolean emailMatch = inputEmail.equals(this.email);
     boolean passMatch = inputPassword.equals(this.password);

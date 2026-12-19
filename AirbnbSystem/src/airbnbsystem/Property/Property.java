@@ -167,5 +167,7 @@ public class Property {
      System.out.println("Available: " + available);
      System.out.println("Rating: " + rating + " (" + ratingCount + " reviews)");
    }
+
+    
     
 }
